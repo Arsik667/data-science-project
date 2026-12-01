@@ -17,7 +17,8 @@ A. One-at-a-time scenarios: each assumption is changed on its own. For each
        never used to choose a scenario (survey = validation data).
 
 B. Monte Carlo: the three unidentified parameters are drawn jointly. This
-   gives a 90% band for the total and for every postcode. Seed 42.
+   gives the 5th-95th percentile of the draws for the total and for every
+   postcode (a scenario range, NOT a confidence interval). Seed 42.
      lambda  log-uniform on [325, 1300] m  (main 650 x 0.5 ... x 2)
      d50     uniform on [500, 2000] m      (main 1000)
      scale   uniform on [150, 400] m       (main 250)
@@ -155,7 +156,7 @@ def main():
                         "band_width_pp": 100 * (q95 - q5), "share_of_draws_in_top10pct": top_freq})
     unc.to_csv(OUT / "estimates_postcode_uncertainty.csv", index=False)
     w = unc.loc[has_kids]
-    print("postcode 90%% band width (p95 - p5), children-weighted: median %.1f pp, p90 %.1f pp"
+    print("postcode scenario-range width (p95 - p5; not a confidence interval), children-weighted: median %.1f pp, p90 %.1f pp"
           % (s3.weighted_quantile(w.band_width_pp.to_numpy(), w.est_kids.to_numpy(), .5),
              s3.weighted_quantile(w.band_width_pp.to_numpy(), w.est_kids.to_numpy(), .9)))
     stable = w["share_of_draws_in_top10pct"]
@@ -164,7 +165,7 @@ def main():
           % (100 * (stable[main_top] >= 0.9).mean()))
     print("postcodes never in the top 10%% of any draw: %.1f%%" % (100 * (stable == 0).mean()))
     ratio_band = (w.car_rate_p95 / w.car_rate_p5.where(w.car_rate_p5 > 0))
-    print("ratio p95 / p5 of postcode car rate: median %.2f (relative uncertainty is similar everywhere)"
+    print("ratio p95 / p5 of postcode car rate: median %.2f"
           % ratio_band.median())
 
     # ---------------------------------------------------------- C. coverage facts for the limitations table

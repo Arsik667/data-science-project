@@ -14,13 +14,14 @@ This was a 2nd-year BSc Data Science group project (Team 9) with **Hastings Dire
 |---|---|
 | Postcodes / schools | 20,799 / 225 |
 | Primary-age children (Census 2021) | 68,785 |
-| Estimated to be driven to school | **24,319 (35.4%)**; 90% uncertainty band 7.9%–54.1% |
-| Fit to real school rolls (Method 1 → Method 2) | correlation 0.39 → 0.88 |
-| School ranking vs 2025 survey (validation only) | Spearman 0.50 |
-| Postcode ranking stability under joint uncertainty | median Spearman 0.93 |
-| Fairness finding | Catholic schools: mean error -0.167 [-0.234, -0.101] (under-estimated) |
+| Estimated to be driven to school | **24,319 (35.4%)** under the main assumptions; middle 90% of scenario draws 7.9%–54.1% (not a confidence interval) |
+| Fit to school rolls without capacity (Method 1 → Method 2) | correlation 0.391 → 0.548; λ was fitted to the same rolls |
+| Fit to school rolls with capacity (**mostly circular**) | model 0.884; capacity alone, with no model, 0.929 |
+| School ranking vs 2025 survey (validation only) | Spearman 0.50 (Method 1: 0.44) |
+| Postcode ranking stability across scenarios (not accuracy) | median Spearman 0.93 |
+| Fairness finding | Catholic schools: mean error -0.167 [-0.234, -0.101] (under-estimated); cause not tested |
 
-**Main message.** The model ranks postcodes robustly, but the absolute level depends on an unidentified walk-or-drive threshold. The estimates should therefore be used as a relative risk score, and the known biases are documented in the report.
+**Main message.** This is a prototype for exploring differences between areas, and it is **not ready for pricing**. The postcode ranking is fairly stable across scenarios, but there is no postcode-level data to show that it is accurate. The overall level depends on an assumed walk-or-drive distance. That distance was not numerically tuned, but the published 35.4% car share was already known when it was chosen, so the match with it is not evidence.
 
 ## Approach
 
@@ -28,11 +29,11 @@ This was a 2nd-year BSc Data Science group project (Team 9) with **Hastings Dire
 2. **Distances.** Straight-line metres from OS grid coordinates, computed with NumPy broadcasting.
 3. **Method 1.** Every child attends the nearest school (the baseline).
 4. **Method 2.** A production-constrained gravity model, P(school | postcode) ∝ capacity · B · exp(−d/λ), with capacity balancing.
-   - λ is calibrated on school rolls only, with a 2-fold check on held-out schools.
+   - λ is calibrated on school rolls, with a 2-fold check on held-out schools. It is only weakly identified.
    - Car use is P(car) = car access × g(distance), a logistic walk-or-drive curve.
-5. **Validation.** The 2025 Travel to School survey (194 schools matched by name, using exact, normalised, fuzzy and manual matching) and the 2024 admission cut-off distances. These are **validation only**: they are never used to fit the model.
+5. **Validation.** The 2025 Travel to School survey (194 schools matched by name, using exact, normalised, fuzzy and manual matching) and the 2024 admission cut-off distances. These are **validation only**: no parameter was numerically tuned on them.
 6. **Fairness audit.** Errors by school religious designation and by area car access. Religion is never a predictor.
-7. **Sensitivity.** Scenarios that change one assumption at a time, and a 200-draw Monte Carlo with per-postcode uncertainty bands.
+7. **Sensitivity.** Scenarios that change one assumption at a time, and a 200-draw Monte Carlo with per-postcode scenario ranges.
 8. **Report.** All numbers in the report are filled in by code. Every number is traced to its source in `outputs/report_numbers.csv`.
 
 ## Repository layout
@@ -57,7 +58,7 @@ make test       # pytest quality checks
 make notebook   # optional: re-execute notebooks/pipeline.ipynb
 ```
 
-All random seeds are 42, and a full rerun reproduces every output byte for byte.
+All random seeds are 42. In our environment, full reruns reproduced the generated tables and matrices exactly.
 
 ## Key documents
 

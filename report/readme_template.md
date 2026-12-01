@@ -14,13 +14,14 @@ This was a 2nd-year BSc Data Science group project (Team 9) with **Hastings Dire
 |---|---|
 | Postcodes / schools | {n_postcodes} / {n_schools} |
 | Primary-age children (Census 2021) | {total_kids} |
-| Estimated to be driven to school | **{car_kids} ({car_share})**; 90% uncertainty band {mc_p5}–{mc_p95} |
-| Fit to real school rolls (Method 1 → Method 2) | correlation {ladder_corr_m1} → {ladder_corr_main} |
-| School ranking vs 2025 survey (validation only) | Spearman {sv_spearman} |
-| Postcode ranking stability under joint uncertainty | median Spearman {mc_rho_median} |
-| Fairness finding | Catholic schools: mean error {f_cath_err} (under-estimated) |
+| Estimated to be driven to school | **{car_kids} ({car_share})** under the main assumptions; middle 90% of scenario draws {mc_p5}–{mc_p95} (not a confidence interval) |
+| Fit to school rolls without capacity (Method 1 → Method 2) | correlation {ladder_corr_m1} → {ladder_corr_m2a}; λ was fitted to the same rolls |
+| Fit to school rolls with capacity (**mostly circular**) | model {ladder_corr_main}; capacity alone, with no model, {cap_only_corr} |
+| School ranking vs 2025 survey (validation only) | Spearman {sv_spearman} (Method 1: {sv_m1_spearman}) |
+| Postcode ranking stability across scenarios (not accuracy) | median Spearman {mc_rho_median} |
+| Fairness finding | Catholic schools: mean error {f_cath_err} (under-estimated); cause not tested |
 
-**Main message.** The model ranks postcodes robustly, but the absolute level depends on an unidentified walk-or-drive threshold. The estimates should therefore be used as a relative risk score, and the known biases are documented in the report.
+**Main message.** This is a prototype for exploring differences between areas, and it is **not ready for pricing**. The postcode ranking is fairly stable across scenarios, but there is no postcode-level data to show that it is accurate. The overall level depends on an assumed walk-or-drive distance. That distance was not numerically tuned, but the published {pdf_primary_car} car share was already known when it was chosen, so the match with it is not evidence.
 
 ## Approach
 
@@ -28,11 +29,11 @@ This was a 2nd-year BSc Data Science group project (Team 9) with **Hastings Dire
 2. **Distances.** Straight-line metres from OS grid coordinates, computed with NumPy broadcasting.
 3. **Method 1.** Every child attends the nearest school (the baseline).
 4. **Method 2.** A production-constrained gravity model, P(school | postcode) ∝ capacity · B · exp(−d/λ), with capacity balancing.
-   - λ is calibrated on school rolls only, with a 2-fold check on held-out schools.
+   - λ is calibrated on school rolls, with a 2-fold check on held-out schools. It is only weakly identified.
    - Car use is P(car) = car access × g(distance), a logistic walk-or-drive curve.
-5. **Validation.** The 2025 Travel to School survey ({n_compared} schools matched by name, using exact, normalised, fuzzy and manual matching) and the 2024 admission cut-off distances. These are **validation only**: they are never used to fit the model.
+5. **Validation.** The 2025 Travel to School survey ({n_compared} schools matched by name, using exact, normalised, fuzzy and manual matching) and the 2024 admission cut-off distances. These are **validation only**: no parameter was numerically tuned on them.
 6. **Fairness audit.** Errors by school religious designation and by area car access. Religion is never a predictor.
-7. **Sensitivity.** Scenarios that change one assumption at a time, and a {mc_n}-draw Monte Carlo with per-postcode uncertainty bands.
+7. **Sensitivity.** Scenarios that change one assumption at a time, and a {mc_n}-draw Monte Carlo with per-postcode scenario ranges.
 8. **Report.** All numbers in the report are filled in by code. Every number is traced to its source in `outputs/report_numbers.csv`.
 
 ## Repository layout
@@ -57,7 +58,7 @@ make test       # pytest quality checks
 make notebook   # optional: re-execute notebooks/pipeline.ipynb
 ```
 
-All random seeds are 42, and a full rerun reproduces every output byte for byte.
+All random seeds are 42. In our environment, full reruns reproduced the generated tables and matrices exactly.
 
 ## Key documents
 

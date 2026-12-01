@@ -11,26 +11,29 @@
    - 68,785 children, split equally within each OA.
    - Giving every postcode the full OA count would inflate the total 8.0×.
 4. **Method 1 → Method 2.**
-   - Nearest school vs probability of attending each school, with capacity.
-   - Visual: the refinement ladder (correlation with roll 0.39 → 0.88).
+   - Nearest school vs probability of attending each school, with limited places.
+   - Explain the formula with a small worked example (10 children, two schools; say that the numbers are made up).
+   - Do **not** present the fit to school rolls (0.884) as proof: capacity alone gives 0.929. Without capacity, the correlation goes from 0.391 to 0.548, and λ was fitted to the same rolls.
 5. **Car use.**
    - P(car) = car access × g(distance).
-   - Headline 35.4% (24,319 children); upper bound 71.9%.
+   - Headline 35.4% (24,319 children) under the main assumptions; scenario range 7.9%–54.1%; upper bound 71.9%.
+   - d50 is an assumption. The published 35.4% was already known when it was chosen, so the match is not evidence.
    - Visual: `figures/stage3_map_car_rate.png`.
 6. **Validation.**
-   - Survey: Spearman 0.50; the model is too flat.
-   - Cut-offs: no relationship (-0.06).
+   - Survey: Spearman 0.50 (Method 1: 0.44); the predictions are too similar across schools.
+   - Cut-offs: no relationship (-0.06), but this is not a like-for-like test.
    - Visual: `figures/stage4_survey_scatter.png`.
 7. **Fairness.**
-   - Catholic schools: error -0.167 [-0.234, -0.101] (under-estimated).
-   - Poorer areas over-estimated.
+   - Catholic schools: error -0.167 [-0.234, -0.101] (under-estimated). The gap is measured; the cause is only a hypothesis.
+   - Over-estimated where car access is low (a rough proxy for income).
+   - This does not show discrimination: we have no data on families' religion, and the OA-level audit was not run.
    - Visual: `figures/stage5_error_by_group.png`.
 8. **Uncertainty.**
-   - Level 7.9%–54.1%; ranking stable (median Spearman 0.93).
+   - Middle 90% of draws: 7.9%–54.1%. This is not a confidence interval.
+   - The ranking is fairly stable (median Spearman 0.93), but stable does not mean accurate.
    - Visual: `figures/stage6_sensitivity.png`.
 9. **Recommendations.**
-   - Use as a relative score.
-   - Anchor d50 externally.
-   - Add an admission-type feature.
-   - Monitor fairness.
+   - A prototype, not ready for pricing.
+   - Collect trip and admissions data; anchor d50 on an external source.
+   - Validate again on new data and complete the fairness audit.
 10. **Questions.** Keep backup slides with the assumptions log and the limitations table.

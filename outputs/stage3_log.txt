@@ -50,6 +50,11 @@ mean out-of-sample RMSE: {'exp': 115.4, 'power': 115.7} -> main form = exp, para
 M2c exp + capacity weight + cap (MAIN)           0.884        66.571                     0        917.187      24318.859           0.354          49467.451 66 balancing iterations
 schools with balancing factor B < 1: 59 | min B 0.120
 
+=== Circularity check: capacity alone vs the full model (fit to rolls)
+                        predictor   rmse  corr  n_schools  n_schools_cap_set_by_roll
+Primary capacity alone (no model) 50.084 0.929        218                         60
+                    Method 2 main 66.571 0.884        218                         60
+
 === Main model outputs
 row sums: min 1.000000, max 1.000000
 est_car_kids (main, g(d) with d50=1000 m): 24,318.9 = 35.4% of children

@@ -37,9 +37,9 @@ children-weighted propagated error: mean 0.011, p10 -0.101, p50 0.028, p90 0.108
 children in postcodes with |propagated error| > 0.05: 43,029 (64.2%)
 children in postcodes with |propagated error| > 0.10: 16,079 (24.0%)
 Spearman across postcodes: Catholic-school exposure vs propagated error 0.105; car_rate vs propagated error -0.532
-caveat: Catholic schools draw pupils from far away (the survey shows high car use), but the model
-sends their places to NEARBY postcodes, so the error lands near the school, not where the real
-pupils live. The map shows where estimates are least reliable, not who is mis-priced.
+caveat: the model places pupils mostly in postcodes near each school, but we do not know where
+the real pupils live. This is a diagnostic: it does not show which households are mis-estimated
+or why the error for Catholic schools arises.
 
 === D. Religion by OA
 NOT RUN: 'religion by oa.csv' not provided. Method in outputs/fairness_method.md; religion_check() is tested on synthetic data (tests/test_stage5.py).

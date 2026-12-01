@@ -21,10 +21,10 @@ postcode-rank Spearman vs main over draws: min 0.743, p5 0.828, median 0.930
   Spearman(lambda, car_share) = +0.620
   Spearman(d50, car_share) = -0.776
   Spearman(scale, car_share) = +0.046
-postcode 90% band width (p95 - p5), children-weighted: median 47.0 pp, p90 63.0 pp
+postcode scenario-range width (p95 - p5; not a confidence interval), children-weighted: median 47.0 pp, p90 63.0 pp
 main-model top-10% postcodes that stay top-10% in >= 90% of draws: 64.2%
 postcodes never in the top 10% of any draw: 81.4%
-ratio p95 / p5 of postcode car rate: median 8.54 (relative uncertainty is similar everywhere)
+ratio p95 / p5 of postcode car rate: median 8.54
 
 === C. Coverage (for limitations)
 estimated children by postcode area: {'BD': 787.0, 'LS': 65361.0, 'WF': 2637.0}

@@ -8,9 +8,9 @@ What can be checked without religion-by-OA data:
   A. School level: is the Method 2 error (predicted - survey car share)
      different for faith schools? Denomination is read from the school NAME,
      because the ReligiousEthos field of school locations.csv is almost empty
-     (204 of 225 schools say "Does not apply", including all Catholic ones).
+     (204 of 225 schools say "Does not apply"; no Catholic school is marked).
      Bootstrap 95% CIs (seed 42) and a regression that controls for the
-     catchment car-access rate (so the gap is not just "richer areas").
+     catchment car-access rate (one control only; causes are not tested).
   B. Socio-economic check: error by quintile of catchment car-access rate
      (car access is a rough proxy for household income).
   C. Postcode level: where would the school-level errors land? For each
@@ -227,9 +227,9 @@ def main():
     r2 = stats.spearmanr(pcf.loc[ok, "car_rate"], pcf.loc[ok, "propagated_error"])[0]
     print(f"Spearman across postcodes: Catholic-school exposure vs propagated error {r1:.3f}; "
           f"car_rate vs propagated error {r2:.3f}")
-    print("caveat: Catholic schools draw pupils from far away (the survey shows high car use), but the model\n"
-          "sends their places to NEARBY postcodes, so the error lands near the school, not where the real\n"
-          "pupils live. The map shows where estimates are least reliable, not who is mis-priced.")
+    print("caveat: the model places pupils mostly in postcodes near each school, but we do not know where\n"
+          "the real pupils live. This is a diagnostic: it does not show which households are mis-estimated\n"
+          "or why the error for Catholic schools arises.")
 
     # ---------------------------------------------------------- D. religion
     print("\n=== D. Religion by OA")

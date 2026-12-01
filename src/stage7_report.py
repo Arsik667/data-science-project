@@ -145,11 +145,20 @@ def collect():
     put("catch_p80_median", m2s["catchment_p80_m"].median(), S)
     S = "method2_ladder.csv"
     main = ladder.iloc[-1]
-    put("ladder_corr_main", main["corr_with_roll"], S, "f2")
-    put("ladder_corr_m1", ladder.iloc[0]["corr_with_roll"], S, "f2")
+    by = ladder.set_index("version")
+    m2a = by.loc[by.index.str.startswith("M2a exp")].iloc[0]
+    put("ladder_corr_main", main["corr_with_roll"], S, "f3")
+    put("ladder_rmse_main", main["rmse_vs_roll"], S, "n1")
+    put("ladder_corr_m2a", m2a["corr_with_roll"], S, "f3")
+    put("ladder_corr_m1", ladder.iloc[0]["corr_with_roll"], S, "f3")
+    put("ladder_rmse_m1", ladder.iloc[0]["rmse_vs_roll"], S, "n1")
+    bench = rd("method2_roll_benchmark.csv").set_index("predictor").loc["Primary capacity alone (no model)"]
+    put("cap_only_corr", bench["corr"], "method2_roll_benchmark.csv", "f3")
+    put("cap_only_rmse", bench["rmse"], "method2_roll_benchmark.csv", "n1")
+    put("n_cap_by_roll", bench["n_schools_cap_set_by_roll"], "method2_roll_benchmark.csv")
     import stage3_method2 as s3
-    put("d50_main", s3.G_D50, "stage3_method2.G_D50 (set a priori)")
-    put("g_scale", s3.G_SCALE, "stage3_method2.G_SCALE (set a priori)")
+    put("d50_main", s3.G_D50, "stage3_method2.G_D50 (assumption, not blind: see A15)")
+    put("g_scale", s3.G_SCALE, "stage3_method2.G_SCALE (assumption, not blind: see A15)")
     put("median_trip", main["median_trip_m"], S)
     put("car_kids", est["est_car_kids"].sum(), "estimates_postcode.csv")
     put("car_share", est["est_car_kids"].sum() / kids.sum(), "estimates_postcode.csv", "pct")

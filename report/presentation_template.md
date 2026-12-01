@@ -11,26 +11,29 @@
    - {total_kids} children, split equally within each OA.
    - Giving every postcode the full OA count would inflate the total {inflation_factor}×.
 4. **Method 1 → Method 2.**
-   - Nearest school vs probability of attending each school, with capacity.
-   - Visual: the refinement ladder (correlation with roll {ladder_corr_m1} → {ladder_corr_main}).
+   - Nearest school vs probability of attending each school, with limited places.
+   - Explain the formula with a small worked example (10 children, two schools; say that the numbers are made up).
+   - Do **not** present the fit to school rolls ({ladder_corr_main}) as proof: capacity alone gives {cap_only_corr}. Without capacity, the correlation goes from {ladder_corr_m1} to {ladder_corr_m2a}, and λ was fitted to the same rolls.
 5. **Car use.**
    - P(car) = car access × g(distance).
-   - Headline {car_share} ({car_kids} children); upper bound {baseline_share}.
+   - Headline {car_share} ({car_kids} children) under the main assumptions; scenario range {mc_p5}–{mc_p95}; upper bound {baseline_share}.
+   - d50 is an assumption. The published {pdf_primary_car} was already known when it was chosen, so the match is not evidence.
    - Visual: `figures/stage3_map_car_rate.png`.
 6. **Validation.**
-   - Survey: Spearman {sv_spearman}; the model is too flat.
-   - Cut-offs: no relationship ({cut_spearman}).
+   - Survey: Spearman {sv_spearman} (Method 1: {sv_m1_spearman}); the predictions are too similar across schools.
+   - Cut-offs: no relationship ({cut_spearman}), but this is not a like-for-like test.
    - Visual: `figures/stage4_survey_scatter.png`.
 7. **Fairness.**
-   - Catholic schools: error {f_cath_err} (under-estimated).
-   - Poorer areas over-estimated.
+   - Catholic schools: error {f_cath_err} (under-estimated). The gap is measured; the cause is only a hypothesis.
+   - Over-estimated where car access is low (a rough proxy for income).
+   - This does not show discrimination: we have no data on families' religion, and the OA-level audit was not run.
    - Visual: `figures/stage5_error_by_group.png`.
 8. **Uncertainty.**
-   - Level {mc_p5}–{mc_p95}; ranking stable (median Spearman {mc_rho_median}).
+   - Middle 90% of draws: {mc_p5}–{mc_p95}. This is not a confidence interval.
+   - The ranking is fairly stable (median Spearman {mc_rho_median}), but stable does not mean accurate.
    - Visual: `figures/stage6_sensitivity.png`.
 9. **Recommendations.**
-   - Use as a relative score.
-   - Anchor d50 externally.
-   - Add an admission-type feature.
-   - Monitor fairness.
+   - A prototype, not ready for pricing.
+   - Collect trip and admissions data; anchor d50 on an external source.
+   - Validate again on new data and complete the fairness audit.
 10. **Questions.** Keep backup slides with the assumptions log and the limitations table.

@@ -12,14 +12,14 @@
 - **What we estimated.** For each of the {n_postcodes} postcodes in the study area, we estimated how many primary-age children live there and how many of them are driven to school.
 - **How.** We combined Census 2021 age and car-access data with a probabilistic model of which school each child attends. The model is a production-constrained gravity model with school capacity limits. A distance-dependent probability then decides whether a family with a car actually drives.
 - **Headline.** About {car_kids} of {total_kids} children ({car_share}) are estimated to be driven. If every child in a car-owning household were driven, the figure would be {baseline_share}; this is the upper bound.
-- **The level is not identified by the data.** It depends mainly on one assumed parameter: the distance at which half of the families with a car choose to drive (d50). When the uncertain parameters vary jointly, the citywide share ranges from {mc_p5} to {mc_p95} (90% band).
-- **The ranking of postcodes is much more robust** than the level. Across those draws, the median Spearman correlation with the main model is {mc_rho_median}.
+- **The level is not identified by the data.** It depends mainly on one assumed parameter: the distance at which half of the families with a car choose to drive (d50). When the uncertain parameters vary jointly, the middle 90% of simulated citywide shares runs from {mc_p5} to {mc_p95}. This range depends on the parameter ranges we chose; it is not a statistical confidence interval.
+- **The ranking of postcodes is more stable than the level** across those draws (median Spearman correlation with the main model: {mc_rho_median}). Stable does not mean accurate: we have no postcode-level data to check the ranking against.
 - **Validation against the 2025 Travel to School survey** (used only for validation):
   - the model ranks schools moderately well (Spearman {sv_spearman}, {n_compared} schools);
   - the spread between schools is compressed: the standard deviation of predictions is {sv_sd_pred}, against {sv_sd_obs} observed;
   - the model does not reproduce the 2024 admission cut-off distances (Spearman {cut_spearman}).
-- **Fairness.** At Catholic schools the mean error (predicted minus observed, 95% CI) is {f_cath_err}, so car use there is under-estimated. These schools admit by faith rather than by distance. This creates a proxy-discrimination risk even though religion is not an input. The model also over-estimates car use in low-car-access areas.
-- **Recommendation.** Use the estimates as a *relative* risk score (rank or decile), together with the uncertainty bands we provide. Do not use them as absolute counts until d50 is anchored on an external source agreed with Hastings Direct and the faith-school bias is corrected.
+- **Fairness.** At Catholic schools the mean error (predicted minus observed, 95% CI) is {f_cath_err}, so car use there is under-estimated. We measured this gap but did not test its cause. It is a possible proxy-discrimination risk that needs investigation, not proof of discrimination, because we have no data on families' religion. The model also over-estimates car use at schools whose catchments have low car access.
+- **Recommendation.** Treat this as a prototype for exploring differences between areas. **It is not ready for pricing**, either as counts or as a ranking. It first needs data on real trips and admissions, a new validation and a full fairness audit.
 
 ## 1. Introduction and objective
 
@@ -32,7 +32,7 @@ There are two methods:
 - **Method 1** assigns every child to the nearest school.
 - **Method 2** gives each child a probability of attending each school.
 
-We then validate the results against two independent sources, check fairness and test sensitivity. The 2025 survey and the 2024 cut-off distances are **validation data only**. They were never used as model inputs or to choose parameters.
+We then compare the results with two sources that are not model inputs, check fairness and test sensitivity. The 2025 survey and the 2024 cut-off distances are **validation data only**: no parameter was numerically tuned on them. The modelling was not blind, however. The survey file had been opened for data checks, and the published {pdf_primary_car} figure was known, before d50 was chosen (Section 5.1).
 
 ## 2. Data
 
@@ -51,7 +51,7 @@ We then validate the results against two independent sources, check fairness and
 
 - Primary age means Reception to Year 6 on Census day (21 March 2021). We take 1/12 of the 0–4 band, all of the 5–9 band and 19/60 of the 10–14 band, which makes exactly seven school cohorts. A flat 0.2/1/0.2 split would give {total_kids_flat} children instead of {total_kids}, so the choice barely matters.
 - Each OA's children are split **equally** between its postcodes, because no population figures below OA level are provided. Giving every postcode the OA's full child count would inflate the total {inflation_factor} times.
-- The total is {est_over_roll} of the combined primary roll of the listed schools ({primary_roll}). The gap is expected: we use 2021 ages for 2024/25, and some pupils on the rolls live outside the study area.
+- The total is {est_over_roll} of the combined primary roll of the listed schools ({primary_roll}). We did not test the reasons for the gap. Possible ones are the use of 2021 ages for 2024/25 and pupils who live outside the study area.
 
 **Car access.** A household has car access if it has one or more cars or vans. The rate is 1 − (no car) / (table total). The numerator and denominator come from the same table, so the rate always lies between 0 and 1.
 
@@ -83,7 +83,7 @@ The terms mean:
 
 - **A_j** is the school's primary-phase capacity. For all-through schools this is 7/14 of the total, since 7 of the 14 year groups are primary.
 - **B_j ≤ 1** is a balancing factor, found iteratively, so that no school receives more children than max(capacity, roll). {n_capped} schools are capped; the strongest cap is at {min_B_school} (B = {min_B}).
-- **g(d)** is the share of car-owning families who drive. It rises with distance because short trips are usually walked. We fixed d50 = {d50_main} m (about a 15–20 minute walk for a primary child) and s = {g_scale} m **before** looking at any validation data.
+- **g(d)** is the share of car-owning families who drive. It rises with distance because short trips are usually walked. We assumed d50 = {d50_main} m (about a 15–20 minute walk for a primary child) and s = {g_scale} m. These values were not numerically tuned, but the published car share was already known when we chose them.
 
 **Choosing λ.** We used input data only: λ is chosen as the value under which population and distance alone (A = 1, no cap) best reproduce the real rolls of {n_calib} schools.
 
@@ -91,16 +91,22 @@ The terms mean:
 - The selected value is λ = {lambda_main} m. The two folds chose {fold_lambda_a} m and {fold_lambda_b} m, so λ is only weakly identified.
 - Calibrating with A = capacity was rejected. Capacity is close to the roll already, so the fit is best when distance plays no role at all, and the criterion no longer identifies the decay.
 
-**Each refinement improves the fit to real rolls** (rolls are an input, not validation data):
+**Fit to real school rolls.** Rolls are a model input, so this is a consistency check and not validation:
 
 {tbl_ladder}
+
+**Most of the improvement in this table is circular:**
+
+- Adding capacity raises the correlation from {ladder_corr_m2a} to {ladder_corr_main}. But capacity is an input that already nearly equals the roll. **Capacity alone, with no model, fits better**: correlation {cap_only_corr} and RMSE {cap_only_rmse}, against {ladder_corr_main} and {ladder_rmse_main} for the full model.
+- The cap, max(capacity, roll), is set by the roll itself for {n_cap_by_roll} of the {n_calib} calibration schools.
+- Without capacity, the correlation rises from {ladder_corr_m1} (Method 1) to {ladder_corr_m2a} (Method 2, distance only). Even here, λ was fitted to the same rolls. The fairer check is the held-out RMSE of {oos_exp} above, against {ladder_rmse_m1} for Method 1, which has no fitted parameter.
 
 The car share column applies the same g(d) in every row. For Method 1 it is low because each child is sent to the nearest school, so trips are short. Method 1's upper bound without g(d) is given in Section 3.1.
 
 ## 4. Results
 
 - **Total.** The main model estimates **{car_kids} car-driven children, {car_share} of all primary-age children**. The median home-to-school trip is {median_trip} m.
-- **Postcodes.** The estimated car rate per child varies from {rate_p10} (10th percentile) to {rate_p90} (90th percentile), with a median of {rate_p50}. It is highest in rural and peri-urban postcodes far from schools: the Spearman correlation with the distance to the nearest school is {rate_dist_rho}.
+- **Postcodes.** The estimated car rate per child varies from {rate_p10} (10th percentile) to {rate_p90} (90th percentile), with a median of {rate_p50}. It tends to be higher in postcodes far from schools: the Spearman correlation with the distance to the nearest school is {rate_dist_rho}.
 - **Upper bound.** The baseline with g = 1 (every family with a car drives) gives {baseline_share}.
 - **The total depends mainly on d50:** {d50_500_share} and {d50_2000_share} at the low and high ends of the tested range (Section 7).
 
@@ -112,7 +118,7 @@ The car share column applies the same g(d) in every row. For Method 1 it is low 
 
 - **Survey.** On the {n_compared} compared schools, the pooled survey car/van share is {obs_pooled} and our model predicts {pred_pooled}.
 - **Summary report.** The 2024-25 Summary report gives {pdf_primary_car} for primary car/van travel in Leeds ({pdf_mentions} mentions of this figure). However, one passage calls {pdf_national_claim} the *national* average and says Leeds is lower. **We should confirm with the client which figure applies to Leeds.**
-- **The agreement is a coincidence of the d50 assumption, not evidence that the level is right.** d50 was fixed in advance, and other plausible values give totals between {d50_2000_share} and {d50_500_share}.
+- **This agreement is not evidence that the level is right.** The {pdf_primary_car} figure was already known when we chose d50. We did not numerically tune d50 to match it, but we cannot call the match an independent test. Other d50 values that we tested give totals between {d50_2000_share} and {d50_500_share}.
 
 ### 5.2 School matching
 
@@ -123,7 +129,7 @@ The survey has no DfE numbers, so schools were matched by name in four steps:
 - {match_fuzzy} fuzzy matches (score ≥ 95, all checked by hand);
 - {match_manual_linked} manual links, each with a recorded reason (`data/manual/manual_matches.csv`).
 
-In total {match_linked} of {n_schools} schools are linked. The cut-off PDF is keyed by DfE number: {pdf_by_number} schools match directly, and {pdf_manual} changed number after conversion to academies.
+In total {match_linked} of {n_schools} schools are linked. The cut-off PDF is keyed by DfE number: {pdf_by_number} schools match directly, and {pdf_manual} were linked manually because they appear under a different number. We think these schools were renumbered, but we did not confirm this with an outside source. Two manual links are medium-confidence (DfE numbers 2358 and 2039) and should be checked.
 
 ### 5.3 Survey: car/van share by school
 
@@ -131,10 +137,10 @@ Compared schools: {n_compared}, all primary. Survey coverage is high: the median
 
 {tbl_survey}
 
-- **Ranking.** The model ranks schools moderately (Spearman {sv_spearman}, Pearson {sv_pearson}). Its absolute error is only a little better than predicting the observed mean for every school (MAE {sv_mae} against {sv_mae_const}).
+- **Ranking.** The model ranks schools moderately (Spearman {sv_spearman}, Pearson {sv_pearson}). Its absolute error is only a little better than predicting the observed mean for every school (MAE {sv_mae} against {sv_mae_const}; that reference uses the survey's own mean, so it has an advantage).
 - **Compression.** The predictions are too similar across schools: the slope of observed on predicted is {sv_slope}.
-- **Where the ranking comes from.** The baseline ranks schools just as well (Spearman {sv_bl_spearman}) but overshoots the level by {sv_bl_bias}. So most of the ranking signal comes from the car access of each school's catchment, and g(d) mainly sets the level.
-- **Method 1 is worse** (Spearman {sv_m1_spearman}, bias {sv_m1_bias}).
+- **Where the ranking comes from.** The baseline ranks schools just as well (Spearman {sv_bl_spearman}) but overshoots the level by {sv_bl_bias}. This suggests that most of the ranking signal comes from the car access of each school's catchment. Adding g(d) did not improve the ranking; it mainly changed the level.
+- **Method 1 ranks schools slightly less well** (Spearman {sv_m1_spearman} against {sv_spearman}, with the same g(d)). Its bias is {sv_m1_bias}.
 - **Counts.** When the predicted share is multiplied by the number of respondents, the correlation with the survey car/van counts is {cnt_pearson_scaled}.
 - **Largest errors:**
   - under-prediction at {worst_under_school}: observed {worst_under_obs}, predicted {worst_under_pred};
@@ -147,10 +153,10 @@ Compared schools: {n_compared}, all primary. Survey coverage is high: the median
 
 We compared the model's implied catchment of each school (the distance within which 80% of its predicted pupils live) with the 2024 cut-off distance, for {cut_n} schools.
 
-- **There is no relationship** (Spearman {cut_spearman}). The median cut-off is {cut_median} m, against a median implied catchment of {cut_implied_median} m. Across all {n_schools} schools, the median implied catchment is {catch_p80_median} m.
+- **We found no relationship** (Spearman {cut_spearman}). The median cut-off is {cut_median} m, against a median implied catchment of {cut_implied_median} m. Across all {n_schools} schools, the median implied catchment is {catch_p80_median} m.
 - **Oversubscription is not detected:** using model fullness to separate oversubscribed schools from the rest gives AUC = {auc_oversub}.
 
-The reason is that a single λ gives every school a similar catchment, whereas real cut-offs reflect demand and popularity, which the inputs do not contain.
+This is not a like-for-like test. The implied catchment covers 80% of predicted pupils, whereas a cut-off is the distance of the last child admitted under particular criteria. A likely further reason, which we did not test, is that one λ gives schools similar catchments, while real cut-offs also depend on demand and admission rules.
 
 ## 6. Fairness
 
@@ -165,16 +171,16 @@ Religion and other protected characteristics are **not** model inputs. Here they
 | No religious designation | {f_none_n} | {f_none_obs} | {f_none_pred} | {f_none_err} |
 
 - **The groups differ** (Kruskal–Wallis p {f_kw_p}).
-- **The Catholic gap remains after controlling for catchment car access:** {f_reg_cath}.
-- **Why it happens.** Catholic schools admit by faith first, so their pupils travel further and are driven more often. A distance-only model cannot see this.
-- **Why it matters.** Because the error is likely to be correlated with religion, pricing on these estimates could disadvantage or advantage families by religion **by proxy**, even though religion is never used.
+- **The Catholic gap remains after controlling for catchment car access:** {f_reg_cath}. This is the only control we used, and the group has only {f_cath_n} schools.
+- **Possible cause (not tested).** If these schools admit partly by faith, their pupils may travel further and be driven more often, and the model would miss this. We have no admissions data or pupil addresses to check it. The error for Church of England schools is close to zero, so this is not a general pattern for faith schools.
+- **Why it matters.** If the error also varies with families' religion, pricing on these estimates could treat religious groups differently **by proxy**, even though religion is never used. School designation is not family religion, so **our results do not show discrimination**. The OA-level audit is still needed, and even that would not identify individual families' religion.
 
 ![Figure 3. Method 2 error by school designation and by catchment car access.](../figures/stage5_error_by_group.png)
 
 **Socio-economic pattern.**
 
 - Errors fall as catchment car access rises (Spearman {f_rho_car_err}). The mean error is {f_q1_err} in the quintile of schools with the lowest car access (over-estimate) and {f_q5_err} in the highest (under-estimate).
-- In pricing terms, poorer areas would carry too much school-run exposure.
+- Car access is only a rough proxy for income. If the pattern also holds for income, pricing on these estimates could overstate school-run exposure in poorer areas. We did not test this directly.
 - Spread to postcodes, the school-level errors exceed 10 percentage points for {f_prop_gt10} of children. This is a diagnostic only; no correction was applied.
 
 ## 7. Sensitivity and limitations
@@ -185,11 +191,11 @@ Religion and other protected characteristics are **not** model inputs. Here they
 
 **Joint uncertainty.** We ran {mc_n} Monte Carlo draws of λ, d50 and the g(d) scale (seed 42; the ranges are judgement calls, see the assumptions log).
 
-- The citywide share has a 90% band of {mc_p5} to {mc_p95}, with a median of {mc_p50}.
+- The middle 90% of simulated citywide shares runs from {mc_p5} to {mc_p95}, with a median of {mc_p50}. This describes our chosen ranges. It is not a confidence interval and does not cover errors in the model's structure.
 - d50 drives the level most (Spearman with the share {mc_rho_d50}), followed by λ ({mc_rho_lambda}).
 - The postcode ranking stays close to the main model: median Spearman {mc_rho_median}, minimum {mc_rho_min}.
 - {mc_top_stable} of the main model's top-10% postcodes stay in the top 10% in at least 90% of draws.
-- Per-postcode bands are in `outputs/estimates_postcode_uncertainty.csv`.
+- Per-postcode scenario ranges (5th to 95th percentile of the draws) are in `outputs/estimates_postcode_uncertainty.csv`.
 
 This stability is the model agreeing with itself, not accuracy: against the survey, the school ranking is only Spearman {sv_spearman}.
 
@@ -198,22 +204,23 @@ This stability is the model agreeing with itself, not accuracy: against the surv
 **Main limitations** (the full table is in `outputs/limitations.md`):
 
 1. d50 is assumed, not estimated.
-2. Attendance depends on distance only, with one λ for all schools.
-3. Faith and other non-distance admissions are ignored.
+2. Attendance depends only on distance and capacity, with one λ for all schools.
+3. Admission rules, including faith criteria, and parents' preferences are not modelled.
 4. car_rate covers all households, not households with children.
 5. Children are split equally across the postcodes of an OA.
 6. Census 2021 ages are used for 2024/25.
-7. Only the {n_schools} listed schools are included. There are {kids_WF} children in WF and {kids_BD} in BD postcodes, against {kids_LS} in LS, and some of them probably attend schools outside Leeds.
+7. Only the {n_schools} listed schools are included. There are {kids_WF} children in WF and {kids_BD} in BD postcodes, against {kids_LS} in LS, and some of them may attend schools that are not on the list.
 8. Distances are straight-line.
 
 ## 8. Conclusions and recommendations
 
-1. Method 2 reproduces real school rolls far better than nearest-school assignment. Its postcode *ranking* of school-run car use is robust, but its *level* is not identified by the data provided.
-2. Use `est_car_rate` as a relative score (rank or decile), together with the provided uncertainty bands.
-3. Before the estimates are used for pricing:
+1. Method 2 is more realistic than nearest-school assignment because it allows for several schools and limited places. The evidence that it is more accurate is modest: Spearman {sv_spearman} against {sv_m1_spearman} in the survey comparison. Its close fit to school rolls is mostly circular (Section 3.2).
+2. The postcode *ranking* is fairly stable across our scenarios, but its accuracy is untested. The data provided do not identify the *level*. Use the results as a prototype for exploring areas, **not for pricing**.
+3. Before any use in pricing:
    - anchor d50 on an external source agreed with the client. If the survey is used for this, tune on one half of the schools and report the result on the other half;
-   - add an admission-type feature for faith and other non-distance schools, tuned on held-out schools;
-   - use car access of households *with children*.
+   - collect admissions data, test why Catholic schools are under-estimated, and only then consider an admission-type feature, tuned and tested on separate schools;
+   - use car access of households *with children*;
+   - validate the revised model on new data and complete the fairness audit.
 4. Monitor errors by school designation and by car-access quintile at every refresh. Run the religion-by-OA audit when the census table is available.
 
 ## Appendix A – Reproducibility

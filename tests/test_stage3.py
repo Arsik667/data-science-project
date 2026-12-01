@@ -72,3 +72,13 @@ def test_school_totals_consistent(out):
     assert np.isclose(sch["pred_pupils"].sum(), est["est_kids"].sum())
     assert np.isclose(sch["pred_car_pupils"].sum(), est["est_car_kids"].sum())
     assert (sch["pred_pupils"] <= sch["cap_effective"] * 1.001).all()
+
+
+def test_roll_fit_is_reported_with_the_capacity_only_benchmark():
+    # Capacity alone fits the rolls better than the model, so the model's fit
+    # to rolls must never be presented as evidence on its own.
+    b = pd.read_csv(OUT / "method2_roll_benchmark.csv").set_index("predictor")
+    ladder = pd.read_csv(OUT / "method2_ladder.csv")
+    assert np.isclose(b.loc["Method 2 main", "corr"], ladder.iloc[-1]["corr_with_roll"])
+    assert b.loc["Primary capacity alone (no model)", "corr"] > b.loc["Method 2 main", "corr"]
+    assert (b["n_schools_cap_set_by_roll"] > 0).all()

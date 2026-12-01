@@ -2,8 +2,8 @@
 Stage 4 - Validation (Role 4).
 
 Compares the finished Method 2 estimates (and Method 1 / baseline for
-reference) with two independent sources that were NOT used to build or tune
-the model:
+reference) with two sources that are not model inputs. No parameter was
+numerically tuned on them, but the modelling was not blind (see A15):
   A. 2025 travel to school survey  -> Car/Van share per school
   B. 2024 cut-off distances (PDF)  -> furthest admitted distance per school
 

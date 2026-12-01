@@ -113,13 +113,16 @@ code('display(Image(FIG / "stage2_map.png", width=700))')
 md("""
 ## Stage 3 – Method 2: probabilistic attendance and car use
 
-P(j | i) ∝ capacity_j · B_j · exp(−d_ij / λ), with balancing factors B_j ≤ 1 that enforce school capacity. Then P(car | i, j) = car_rate_i · g(d_ij), where g is a logistic curve with d50 = 1,000 m fixed a priori.
+P(j | i) ∝ capacity_j · B_j · exp(−d_ij / λ), with balancing factors B_j ≤ 1 that enforce school capacity. Then P(car | i, j) = car_rate_i · g(d_ij), where g is a logistic curve with an assumed d50 of 1,000 m. This value was not numerically tuned, but the published 35.4% car share was already known when it was chosen, so the match with that figure is not evidence.
 
-λ is chosen on **input data only**: the value under which population and distance best reproduce the real school rolls. A 2-fold school split checks that the choice holds out of sample.
+λ is chosen on **input data only**: the value under which population and distance best reproduce the real school rolls. A 2-fold school split tests this: the folds choose quite different values, so λ is only weakly identified.
+
+**The fit to rolls with capacity is mostly circular.** Capacity alone fits the rolls better than the full model (second table below).
 """)
 code("""
 run_stage("stage3_method2.py", "stage3_log.txt")
 display(pd.read_csv(OUT / "method2_ladder.csv").drop(columns="note"))
+display(pd.read_csv(OUT / "method2_roll_benchmark.csv"))
 show_log("stage3_log.txt", "=== Main model outputs", 7)
 """)
 code('display(Image(FIG / "stage3_map_car_rate.png", width=700))')

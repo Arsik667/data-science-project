@@ -35,10 +35,16 @@ n_capped,59,59,method2_school.csv
 min_B,0.12,0.11996448821766059,method2_school.csv
 min_B_school,Bardsey Primary Academy,Bardsey Primary Academy,method2_school.csv
 catch_p80_median,"1,730",1730.4880814382975,method2_school.csv
-ladder_corr_main,0.88,0.8835386282234527,method2_ladder.csv
-ladder_corr_m1,0.39,0.3908821281426937,method2_ladder.csv
-d50_main,"1,000",1000.0,stage3_method2.G_D50 (set a priori)
-g_scale,250,250.0,stage3_method2.G_SCALE (set a priori)
+ladder_corr_main,0.884,0.8835386282234527,method2_ladder.csv
+ladder_rmse_main,66.6,66.57106335781488,method2_ladder.csv
+ladder_corr_m2a,0.548,0.54796143781279,method2_ladder.csv
+ladder_corr_m1,0.391,0.3908821281426937,method2_ladder.csv
+ladder_rmse_m1,159.5,159.5127211791964,method2_ladder.csv
+cap_only_corr,0.929,0.9291921098884885,method2_roll_benchmark.csv
+cap_only_rmse,50.1,50.083759987106404,method2_roll_benchmark.csv
+n_cap_by_roll,60,60.0,method2_roll_benchmark.csv
+d50_main,"1,000",1000.0,"stage3_method2.G_D50 (assumption, not blind: see A15)"
+g_scale,250,250.0,"stage3_method2.G_SCALE (assumption, not blind: see A15)"
 median_trip,917,917.1870038329153,method2_ladder.csv
 car_kids,"24,319",24318.859229703834,estimates_postcode.csv
 car_share,35.4%,0.35354913000160404,estimates_postcode.csv

@@ -16,8 +16,10 @@ For postcode i and school j:
   g(d)  share of car-owning families who actually drive, rising with distance:
           baseline   g = 1                      (everyone with a car drives; upper bound)
           main       g = 1 / (1 + exp(-(d - 1000) / 250))
-        d50 = 1,000 m is fixed a priori (about a 15-20 minute walk for a
-        primary-age child), NOT tuned on any validation data.
+        d50 = 1,000 m is an assumption (about a 15-20 minute walk for a
+        primary-age child). It was not numerically tuned, but the choice was
+        not blind: the published 35.4% car share was already known. Agreement
+        with that figure is therefore not evidence for the model.
 
 Decay parameters are chosen ONLY from input data, using geography alone
 (A_j = 1, no cap): the lambda/beta under which population + distance best
@@ -238,6 +240,21 @@ def main():
     print("\n=== Refinement ladder")
     print(ladder.round(3).to_string(index=False))
     print(f"schools with balancing factor B < 1: {(B < 0.999).sum()} | min B {B.min():.3f}")
+
+    # ---- how much of that fit is circular? Capacity is an input and almost
+    # equals the roll, and the cap itself uses the roll. So compare the model
+    # with capacity used on its own, without any model.
+    # (school_fit rescales every predictor to the same total, so RMSEs compare.)
+    calib = sc["calib"].to_numpy()
+    cap_is_roll = (sc["roll_primary"] > sc["cap_primary"]).to_numpy()
+    bench = pd.DataFrame([
+        {"predictor": "Primary capacity alone (no model)", **school_fit(A_cap, sc)},
+        {"predictor": "Method 2 main", **school_fit(kids @ P, sc)}])
+    bench["n_schools"] = int(calib.sum())
+    bench["n_schools_cap_set_by_roll"] = int((calib & cap_is_roll).sum())
+    bench.to_csv(OUT / "method2_roll_benchmark.csv", index=False)
+    print("\n=== Circularity check: capacity alone vs the full model (fit to rolls)")
+    print(bench.round(3).to_string(index=False))
 
     # ---- 3. outputs of the main model
     rs = P.sum(axis=1)
